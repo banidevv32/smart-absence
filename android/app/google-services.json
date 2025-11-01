@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "325737653902",
+    "project_id": "fixora",
+    "storage_bucket": "fixora.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:325737653902:android:f4d00e121e994f87b40bdf",
+        "android_client_info": {
+          "package_name": "com.example.smart_absence"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGKFCAjc2hCNnE-Rto_O1pvB_DS-7c4T8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:325737653902:android:465de09671d1149fb40bdf",
+        "android_client_info": {
+          "package_name": "com.iqonic.provider"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGKFCAjc2hCNnE-Rto_O1pvB_DS-7c4T8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:325737653902:android:fd280d455e8f5da9b40bdf",
+        "android_client_info": {
+          "package_name": "com.iqonic.servicebooking"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGKFCAjc2hCNnE-Rto_O1pvB_DS-7c4T8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
