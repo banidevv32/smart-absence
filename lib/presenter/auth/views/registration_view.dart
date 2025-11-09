@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -14,15 +15,15 @@ class RegistrationView extends GetView<RegistrationController> {
       backgroundColor: Colors.grey[50],
       body: Container(
         decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.primary,
-            AppColors.primary.withOpacity(0.8),
-          ],
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.primary,
+              AppColors.primary.withOpacity(0.8),
+            ],
+          ),
         ),
-      ),
         child: ListView(
           children: [
             _buildHeader(),
@@ -163,6 +164,8 @@ class RegistrationView extends GetView<RegistrationController> {
                   keyboardType: TextInputType.phone,
                 ),
                 const SizedBox(height: 24),
+                _buildPhotoUploadSection(),
+                const SizedBox(height: 24),
                 Obx(() => CustomTextField(
                       label: 'Password',
                       hint: 'Masukkan password',
@@ -267,68 +270,68 @@ class RegistrationView extends GetView<RegistrationController> {
                             ),
                     )),
                 const SizedBox(height: 32),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        height: 1,
-                        color: Colors.grey[200],
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        'atau',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Container(
-                        height: 1,
-                        color: Colors.grey[200],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 32),
-                Obx(() => OutlinedButton(
-                      onPressed: controller.isLoading.value
-                          ? null
-                          : () => controller.registerWithGoogle(),
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: Colors.grey[200]!),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 32,
-                          vertical: 16,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        minimumSize: const Size(double.infinity, 56),
-                      ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            FontAwesomeIcons.google,
-                            color: Colors.red,
-                            size: 20,
-                          ),
-                          SizedBox(width: 12),
-                          Text(
-                            'Daftar dengan Google',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )),
+                // Row(
+                //   children: [
+                //     Expanded(
+                //       child: Container(
+                //         height: 1,
+                //         color: Colors.grey[200],
+                //       ),
+                //     ),
+                //     const Padding(
+                //       padding: EdgeInsets.symmetric(horizontal: 16),
+                //       child: Text(
+                //         'atau',
+                //         style: TextStyle(
+                //           color: Colors.grey,
+                //           fontSize: 14,
+                //         ),
+                //       ),
+                //     ),
+                //     Expanded(
+                //       child: Container(
+                //         height: 1,
+                //         color: Colors.grey[200],
+                //       ),
+                //     ),
+                //   ],
+                // ),
+                // const SizedBox(height: 32),
+                // Obx(() => OutlinedButton(
+                //       onPressed: controller.isLoading.value
+                //           ? null
+                //           : () => controller.registerWithGoogle(),
+                //       style: OutlinedButton.styleFrom(
+                //         side: BorderSide(color: Colors.grey[200]!),
+                //         padding: const EdgeInsets.symmetric(
+                //           horizontal: 32,
+                //           vertical: 16,
+                //         ),
+                //         shape: RoundedRectangleBorder(
+                //           borderRadius: BorderRadius.circular(16),
+                //         ),
+                //         minimumSize: const Size(double.infinity, 56),
+                //       ),
+                //       child: const Row(
+                //         mainAxisAlignment: MainAxisAlignment.center,
+                //         children: [
+                //           Icon(
+                //             FontAwesomeIcons.google,
+                //             color: Colors.red,
+                //             size: 20,
+                //           ),
+                //           SizedBox(width: 12),
+                //           Text(
+                //             'Daftar dengan Google',
+                //             style: TextStyle(
+                //               fontSize: 16,
+                //               fontWeight: FontWeight.w600,
+                //               color: AppColors.textPrimary,
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //     )),
               ],
             ),
           ),
@@ -376,6 +379,135 @@ class RegistrationView extends GetView<RegistrationController> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPhotoUploadSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Foto untuk Face Recognition *',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF282828),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Obx(() {
+          final selectedPhoto = controller.selectedPhoto.value;
+
+          if (selectedPhoto != null) {
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.primary.withOpacity(0.3),
+                  width: 2,
+                ),
+              ),
+              child: Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.file(
+                      selectedPhoto,
+                      width: double.infinity,
+                      height: 200,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: InkWell(
+                      onTap: controller.removePhoto,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.close,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return InkWell(
+            onTap: controller.showPhotoSourceDialog,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(32),
+              decoration: BoxDecoration(
+                color: Colors.grey[50],
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.grey[300]!,
+                  width: 2,
+                  style: BorderStyle.solid,
+                ),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      FontAwesomeIcons.camera,
+                      color: AppColors.primary,
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Upload Foto',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF282828),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Foto wajib untuk face recognition',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 8),
+        Obx(() {
+          if (controller.selectedPhoto.value == null) {
+            return Text(
+              'Foto wajib diupload untuk face recognition',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.red[400],
+              ),
+            );
+          }
+          return const SizedBox.shrink();
+        }),
+      ],
     );
   }
 }

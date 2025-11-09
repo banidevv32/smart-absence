@@ -10,14 +10,6 @@ import 'package:logging/logging.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  try {
-    await MongoDbConfig.initialize();
-    Logger.root.info('MongoDB initialized successfully');
-  } catch (e) {
-    Logger.root.severe('Failed to initialize MongoDB: $e');
-    // Handle initialization error - you might want to show an error dialog
-  }
-
   runApp(const MyApp());
 }
 
@@ -31,8 +23,8 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.light,
       initialRoute: AppPages.initial,
       getPages: AppPages.routes,
-      initialBinding: InitialBinding(),
       debugShowCheckedModeBanner: false,
+      initialBinding: InitialBinding(),
     );
   }
 }

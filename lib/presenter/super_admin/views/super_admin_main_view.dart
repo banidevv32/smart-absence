@@ -247,85 +247,85 @@ class SuperAdminMainView extends GetView<SuperAdminMainController> {
                   const SizedBox(height: 24),
 
                   // System Overview
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Ringkasan Sistem',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: controller.refreshDashboard,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                                color: AppColors.primary.withOpacity(0.3)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.refresh,
-                                size: 16,
-                                color: AppColors.primary,
-                              ),
-                              const SizedBox(width: 4),
-                              const Text(
-                                'Refresh',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //   children: [
+                  //     const Text(
+                  //       'Ringkasan Sistem',
+                  //       style: TextStyle(
+                  //         fontSize: 18,
+                  //         fontWeight: FontWeight.w600,
+                  //         color: AppColors.textPrimary,
+                  //       ),
+                  //     ),
+                  //     GestureDetector(
+                  //       onTap: controller.refreshDashboard,
+                  //       child: Container(
+                  //         padding: const EdgeInsets.symmetric(
+                  //             horizontal: 12, vertical: 6),
+                  //         decoration: BoxDecoration(
+                  //           color: AppColors.primary.withOpacity(0.1),
+                  //           borderRadius: BorderRadius.circular(16),
+                  //           border: Border.all(
+                  //               color: AppColors.primary.withOpacity(0.3)),
+                  //         ),
+                  //         child: Row(
+                  //           mainAxisSize: MainAxisSize.min,
+                  //           children: [
+                  //             const Icon(
+                  //               Icons.refresh,
+                  //               size: 16,
+                  //               color: AppColors.primary,
+                  //             ),
+                  //             const SizedBox(width: 4),
+                  //             const Text(
+                  //               'Refresh',
+                  //               style: TextStyle(
+                  //                 fontSize: 12,
+                  //                 color: AppColors.primary,
+                  //                 fontWeight: FontWeight.w500,
+                  //               ),
+                  //             ),
+                  //           ],
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
 
-                  const SizedBox(height: 16),
+                  // const SizedBox(height: 16),
 
                   // Error Message Display
-                  Obx(() {
-                    if (controller.errorMessage.value.isNotEmpty) {
-                      return Container(
-                        padding: const EdgeInsets.all(16),
-                        margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.red[50],
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.red[200]!),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.error_outline, color: Colors.red[600]),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                controller.errorMessage.value,
-                                style: TextStyle(color: Colors.red[600]),
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => controller.errorMessage.value = '',
-                              child: Icon(Icons.close, color: Colors.red[600]),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  }),
+                  // Obx(() {
+                  //   if (controller.errorMessage.value.isNotEmpty) {
+                  //     return Container(
+                  //       padding: const EdgeInsets.all(16),
+                  //       margin: const EdgeInsets.only(bottom: 16),
+                  //       decoration: BoxDecoration(
+                  //         color: Colors.red[50],
+                  //         borderRadius: BorderRadius.circular(8),
+                  //         border: Border.all(color: Colors.red[200]!),
+                  //       ),
+                  //       child: Row(
+                  //         children: [
+                  //           Icon(Icons.error_outline, color: Colors.red[600]),
+                  //           const SizedBox(width: 8),
+                  //           Expanded(
+                  //             child: Text(
+                  //               controller.errorMessage.value,
+                  //               style: TextStyle(color: Colors.red[600]),
+                  //             ),
+                  //           ),
+                  //           GestureDetector(
+                  //             onTap: () => controller.errorMessage.value = '',
+                  //             child: Icon(Icons.close, color: Colors.red[600]),
+                  //           ),
+                  //         ],
+                  //       ),
+                  //     );
+                  //   }
+                  //   return const SizedBox.shrink();
+                  // }),
 
                   // System Status Cards with Loading States
                   Obx(() {
@@ -367,7 +367,7 @@ class SuperAdminMainView extends GetView<SuperAdminMainController> {
                         const SizedBox(height: 16),
 
                         // System Health Status
-                        _buildSystemHealthStatus(),
+                        // _buildSystemHealthStatus(),
                       ],
                     );
                   }),

@@ -1,6 +1,6 @@
 class ApiConfig {
   // Base URL untuk REST API - UPDATE INI DENGAN URL API BACKEND ANDA
-  static const String baseUrl = 'https://10.235.22.82:3000/api/v1';
+  static const String baseUrl = 'https://817ff781a896.ngrok-free.app/api/v1';
 
   // API Endpoints
   static const String authSignIn = '/auth/signin';

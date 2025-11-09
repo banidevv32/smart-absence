@@ -115,21 +115,24 @@ class SessionController extends GetxController {
   /// Check if user is student
   bool get isStudent => hasRole('student') || hasRole('user');
 
-  /// Navigate based on user role
-  void _navigateBasedOnRole(String role) {
-    switch (role) {
-      case 'admin':
-        Get.offAllNamed(Routes.superAdminMain);
-        break;
+  /// Get route name based on user role (for middleware, no navigation)
+  String _getRouteByRole(String role) {
+    switch (role.toLowerCase()) {
+      case 'super_admin':
+        return Routes.superAdminMain;
       case 'teacher':
-        Get.offAllNamed(Routes.teacherMain);
-        break;
+        return Routes.teacherMain;
       case 'student':
       case 'user':
       default:
-        Get.offAllNamed(Routes.main);
-        break;
+        return Routes.main;
     }
+  }
+
+  /// Navigate based on user role
+  void _navigateBasedOnRole(String role) {
+    final route = _getRouteByRole(role);
+    Get.offAllNamed(route);
   }
 
   /// Force navigation based on current role
@@ -139,6 +142,14 @@ class SessionController extends GetxController {
     } else {
       Get.offAllNamed(Routes.login);
     }
+  }
+
+  /// Get route for current role (for middleware use, no navigation)
+  String? getRouteForCurrentRole() {
+    if (isLoggedIn.value && userRole.value.isNotEmpty) {
+      return _getRouteByRole(userRole.value);
+    }
+    return Routes.login;
   }
 
   /// Check session validity and refresh if needed

@@ -138,7 +138,7 @@ class MainController extends GetxController {
       final currentUser =
           currentUserOption.getOrElse(() => throw Exception('No user'));
       final result =
-          await _dashboardRepository.refreshDashboard(currentUser.email);
+          await _dashboardRepository.getMainDashboard(currentUser.id);
 
       result.fold(
         (failure) => _handleError(_getErrorMessage(failure)),

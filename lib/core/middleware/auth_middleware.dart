@@ -10,28 +10,36 @@ class AuthMiddleware extends GetMiddleware {
 
   @override
   RouteSettings? redirect(String? route) {
-    final sessionController = Get.find<SessionController>();
+    try {
+      final sessionController = Get.find<SessionController>();
 
-    // If still loading, wait
-    if (sessionController.isLoading.value) {
-      return null;
-    }
-
-    // If not logged in, redirect to login
-    if (!sessionController.isLoggedIn.value) {
-      return const RouteSettings(name: Routes.login);
-    }
-
-    // If specific role required, check it
-    if (requiredRole != null) {
-      if (!sessionController.hasRole(requiredRole!)) {
-        // Redirect to appropriate page based on user's actual role
-        sessionController.navigateBasedOnCurrentRole();
+      // If still loading, wait
+      if (sessionController.isLoading.value) {
         return null;
       }
-    }
 
-    return null;
+      // If not logged in, redirect to login
+      if (!sessionController.isLoggedIn.value) {
+        return const RouteSettings(name: Routes.login);
+      }
+
+      // If specific role required, check it
+      if (requiredRole != null) {
+        if (!sessionController.hasRole(requiredRole!)) {
+          // Redirect to appropriate page based on user's actual role
+          // Don't navigate directly from middleware to avoid infinite loop
+          final targetRoute = sessionController.getRouteForCurrentRole();
+          if (targetRoute != null && targetRoute != route) {
+            return RouteSettings(name: targetRoute);
+          }
+        }
+      }
+
+      return null;
+    } catch (e) {
+      // If any error occurs, redirect to login
+      return const RouteSettings(name: Routes.login);
+    }
   }
 }
 

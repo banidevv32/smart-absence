@@ -16,6 +16,7 @@ class SessionService {
   SessionService._();
 
   SharedPreferences? _prefs;
+  bool _isSaving = false;
 
   Future<void> init() async {
     _prefs ??= await SharedPreferences.getInstance();
@@ -23,21 +24,31 @@ class SessionService {
 
   /// Save user session data
   Future<void> saveSession(UserEntity user) async {
-    await init();
-    await _prefs!.setBool(_isLoggedInKey, true);
-    await _prefs!.setString(
-        _userKey,
-        jsonEncode({
-          'id': user.id,
-          'email': user.email,
-          'name': user.name,
-          'phone': user.phone,
-          'photoUrl': user.photoUrl,
-          'role': user.role,
-          'createdAt': user.createdAt.toIso8601String(),
-          'updatedAt': user.updatedAt.toIso8601String(),
-        }));
-    await _prefs!.setString(_lastLoginKey, DateTime.now().toIso8601String());
+    // Prevent recursive calls
+    if (_isSaving) {
+      return;
+    }
+
+    _isSaving = true;
+    try {
+      await init();
+      await _prefs!.setBool(_isLoggedInKey, true);
+      await _prefs!.setString(
+          _userKey,
+          jsonEncode({
+            'id': user.id,
+            'email': user.email,
+            'name': user.name,
+            'phone': user.phone,
+            'photoUrl': user.photoUrl,
+            'role': user.role,
+            'createdAt': user.createdAt.toIso8601String(),
+            'updatedAt': user.updatedAt.toIso8601String(),
+          }));
+      await _prefs!.setString(_lastLoginKey, DateTime.now().toIso8601String());
+    } finally {
+      _isSaving = false;
+    }
   }
 
   /// Get current user session

@@ -1,4 +1,4 @@
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_absence/routes/app_pages.dart';
 import '../controllers/login_controller.dart';
@@ -10,7 +10,6 @@ class LoginView extends GetView<LoginController> {
 
   @override
   Widget build(BuildContext context) {
-    
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -70,7 +69,7 @@ class LoginView extends GetView<LoginController> {
                 ],
               ),
             ),
-            
+
             // Login Form Section
             Container(
               padding: const EdgeInsets.all(24),
@@ -100,29 +99,30 @@ class LoginView extends GetView<LoginController> {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  
+
                   // Login Form
                   Form(
                     child: Column(
                       children: [
                         CustomTextField(
-                          label: 'Username atau Email',
+                          label: 'Email',
                           hint: 'Masukkan username atau email',
                           prefixIcon: Icons.person_outline,
                           controller: controller.emailController,
                         ),
                         const SizedBox(height: 24),
-                        CustomTextField(
-                          label: 'Password',
-                          hint: 'Masukkan password',
-                          prefixIcon: Icons.lock_outline,
-                          isPassword: true,
-                          controller: controller.passwordController,
-                          obscureText: !controller.isPasswordVisible.value,
-                          onToggleVisibility: controller.togglePasswordVisibility,
-                        ),
+                        Obx(() => CustomTextField(
+                              label: 'Password',
+                              hint: 'Masukkan password',
+                              prefixIcon: Icons.lock_outline,
+                              isPassword: true,
+                              controller: controller.passwordController,
+                              obscureText: !controller.isPasswordVisible.value,
+                              onToggleVisibility:
+                                  controller.togglePasswordVisibility,
+                            )),
                         const SizedBox(height: 24),
-                        
+
                         // Remember Me & Forgot Password
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -130,10 +130,11 @@ class LoginView extends GetView<LoginController> {
                             Row(
                               children: [
                                 Obx(() => Checkbox(
-                                  value: controller.rememberMe.value,
-                                  onChanged: (_) => controller.toggleRememberMe(),
-                                  activeColor: AppColors.primary,
-                                )),
+                                      value: controller.rememberMe.value,
+                                      onChanged: (_) =>
+                                          controller.toggleRememberMe(),
+                                      activeColor: AppColors.primary,
+                                    )),
                                 Text(
                                   'Ingat saya',
                                   style: TextStyle(
@@ -158,7 +159,7 @@ class LoginView extends GetView<LoginController> {
                           ],
                         ),
                         const SizedBox(height: 24),
-                        
+
                         // Login Button
                         SizedBox(
                           width: double.infinity,
@@ -167,65 +168,13 @@ class LoginView extends GetView<LoginController> {
                             child: const Text('Masuk'),
                           ),
                         ),
-                        
-                        // Divider
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 24),
-                          child: Row(
-                            children: [
-                              const Expanded(
-                                child: Divider(color: AppColors.grey),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                child: Text(
-                                  'atau',
-                                  style: TextStyle(
-                                    color: Colors.grey[500],
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                              const Expanded(
-                                child: Divider(color: AppColors.grey),
-                              ),
-                            ],
-                          ),
-                        ),
-                        
-                        // Face Recognition Login
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: controller.loginWithFaceRecognition,
-                            icon: const Icon(Icons.camera_alt),
-                            label: const Text('Login dengan Face Recognition'),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              side: const BorderSide(color: AppColors.primary),
-                              foregroundColor: AppColors.primary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Pastikan wajah Anda terlihat jelas dan pencahayaan cukup',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[500],
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-            
+
             // Footer
             Container(
               padding: const EdgeInsets.all(24),

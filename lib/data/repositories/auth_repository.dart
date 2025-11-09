@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -43,9 +44,7 @@ class AuthRepository implements IAuthRepository {
         final userData = responseData['user'] ?? responseData;
         final user = UserModel.fromJson(userData).toDomain();
 
-        // Save session
-        await SessionService.instance.saveSession(user);
-
+        // Note: Session is saved by SessionController, not here
         Logger.info('User sign in successful: ${user.name}');
         return right(user);
       } else {
@@ -89,9 +88,7 @@ class AuthRepository implements IAuthRepository {
         final userData = responseData['user'] ?? responseData;
         final user = UserModel.fromJson(userData).toDomain();
 
-        // Save session
-        await SessionService.instance.saveSession(user);
-
+        // Note: Session is saved by SessionController, not here
         Logger.info('Face recognition sign in successful: ${user.name}');
         return right(user);
       } else {
@@ -160,9 +157,7 @@ class AuthRepository implements IAuthRepository {
           final userData = response.data['user'] ?? response.data;
           final user = UserModel.fromJson(userData).toDomain();
 
-          // Save to session
-          await SessionService.instance.saveSession(user);
-
+          // Note: Session is saved by SessionController if needed
           Logger.debug('User found via API: ${user.name}');
           return some(user);
         }
@@ -185,19 +180,65 @@ class AuthRepository implements IAuthRepository {
     required String password,
     required String name,
     required String phone,
+    String? photoPath,
   }) async {
     try {
       Logger.info('Attempting user registration with email: $email');
 
-      final response = await _apiClient.post(
-        ApiConfig.authRegister,
-        data: {
-          'email': email,
-          'password': password,
-          'name': name,
-          'phone': phone,
-        },
-      );
+      Response response;
+
+      // If photo is provided, use multipart/form-data
+      if (photoPath != null && photoPath.isNotEmpty) {
+        final file = File(photoPath);
+        if (await file.exists()) {
+          Logger.info('Uploading registration with photo');
+
+          final formData = FormData.fromMap({
+            'email': email,
+            'password': password,
+            'name': name,
+            'phone': phone,
+            'photo': await MultipartFile.fromFile(
+              photoPath,
+              filename: 'profile_photo.jpg',
+            ),
+          });
+
+          response = await _apiClient.post(
+            ApiConfig.authRegister,
+            data: formData,
+            options: Options(
+              contentType: 'multipart/form-data',
+              headers: {
+                'Content-Type': 'multipart/form-data',
+              },
+            ),
+          );
+        } else {
+          Logger.warning('Photo file not found, registering without photo');
+          // Fallback to JSON if file doesn't exist
+          response = await _apiClient.post(
+            ApiConfig.authRegister,
+            data: {
+              'email': email,
+              'password': password,
+              'name': name,
+              'phone': phone,
+            },
+          );
+        }
+      } else {
+        // No photo, use regular JSON
+        response = await _apiClient.post(
+          ApiConfig.authRegister,
+          data: {
+            'email': email,
+            'password': password,
+            'name': name,
+            'phone': phone,
+          },
+        );
+      }
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final responseData = response.data;

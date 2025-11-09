@@ -186,20 +186,27 @@ Accept: application/json
 
 ## 2. Register User Baru
 
-Mendaftarkan user baru dengan email dan password.
+Mendaftarkan user baru dengan email dan password. Endpoint ini mendukung upload foto untuk face recognition.
 
 ### Request
 
 **Endpoint:** `POST /auth/register`
 
-**Headers:**
+**Headers (untuk JSON):**
 
 ```
 Content-Type: application/json
 Accept: application/json
 ```
 
-**Request Body:**
+**Headers (untuk upload foto):**
+
+```
+Content-Type: multipart/form-data
+Accept: application/json
+```
+
+**Request Body (JSON - tanpa foto):**
 
 ```json
 {
@@ -209,6 +216,28 @@ Accept: application/json
   "phone": "+6281234567891"
 }
 ```
+
+**Request Body (Multipart Form Data - dengan foto):**
+
+```
+email: "newuser@example.com"
+password: "securepassword123"
+name: "Jane Doe"
+phone: "+6281234567891"
+photo: [binary file data]
+```
+
+**Field Descriptions:**
+- `email` (string, required): Email user untuk login
+- `password` (string, required): Password minimal 8 karakter
+- `name` (string, required): Nama lengkap user
+- `phone` (string, required): Nomor telepon user
+- `photo` (file, required): Foto wajah user untuk face recognition. Format yang didukung: JPG, JPEG, PNG. Maksimal ukuran file: 5MB. Rekomendasi resolusi: 1024x1024px.
+
+**Catatan:**
+- Foto wajib diupload untuk keperluan face recognition saat absen
+- Jika menggunakan multipart/form-data, semua field harus dikirim sebagai form field, dan foto dikirim sebagai file
+- Jika tidak upload foto, endpoint tetap menerima request JSON, namun user tidak dapat menggunakan fitur face recognition
 
 ### Response Success (201 Created)
 
@@ -222,13 +251,18 @@ Accept: application/json
     "email": "newuser@example.com",
     "name": "Jane Doe",
     "phone": "+6281234567891",
-    "photo_url": "",
+    "photo_url": "https://example.com/photos/profile_photo.jpg",
+    "face_id": "face_1234567890abcdef",
     "role": "user",
     "created_at": "2024-01-01T00:00:00.000Z",
     "updated_at": "2024-01-01T00:00:00.000Z"
   }
 }
 ```
+
+**Response Fields:**
+- `photo_url`: URL foto yang telah diupload dan diproses untuk face recognition
+- `face_id`: ID face recognition yang dihasilkan dari foto yang diupload (jika foto tersedia)
 
 ### Response Error (409 Conflict)
 
@@ -251,10 +285,27 @@ Accept: application/json
     "email": ["Email is invalid"],
     "password": ["Password must be at least 8 characters"],
     "name": ["Name is required"],
-    "phone": ["Phone is required"]
+    "phone": ["Phone is required"],
+    "photo": ["Photo is required for face recognition", "Invalid image format", "File size too large"]
   }
 }
 ```
+
+### Response Error (413 Payload Too Large)
+
+```json
+{
+  "success": false,
+  "message": "Photo file size exceeds maximum limit",
+  "code": "file_too_large"
+}
+```
+
+**Error Codes:**
+- `validation_error`: Data yang dikirim tidak valid
+- `file_too_large`: Ukuran file foto melebihi batas maksimal (5MB)
+- `invalid_image_format`: Format file foto tidak didukung
+- `face_detection_failed`: Wajah tidak terdeteksi pada foto yang diupload
 
 ---
 
@@ -5190,6 +5241,8 @@ Membuat session baru untuk proses augmentation foto siswa.
 
 #### 35. Get Sessions by User
 
+Mendapatkan daftar session augmentation untuk user tertentu dengan pagination support.
+
 **Endpoint:** `GET /augmentation/sessions/user`
 
 **Query Parameters:**
@@ -5198,8 +5251,8 @@ Membuat session baru untuk proses augmentation foto siswa.
 - `start_date` (string, ISO 8601, optional): Start date filter
 - `end_date` (string, ISO 8601, optional): End date filter
 - `status` (string, optional): Filter by status (`processing`, `completed`, `failed`, `cancelled`)
-- `limit` (number, optional): Limit results
-- `offset` (number, optional): Pagination offset
+- `limit` (number, optional): Limit results (default: 20, max: 100)
+- `offset` (number, optional): Pagination offset (default: 0)
 
 **Response Success (200 OK):**
 
@@ -5210,14 +5263,44 @@ Membuat session baru untuk proses augmentation foto siswa.
     {
       "id": "507f1f77bcf86cd799439015",
       "user_id": "507f1f77bcf86cd799439011",
-      "status": "completed",
+      "student_id": "507f1f77bcf86cd799439012",
       "student_name": "John Doe",
       "class_name": "10-A",
-      "created_at": "2024-01-15T10:00:00.000Z"
+      "status": "completed",
+      "original_photo_count": 2,
+      "augmented_photo_count": 6,
+      "accuracy": 0.95,
+      "duration": "2m 15s",
+      "start_time": "2024-01-15T10:00:00.000Z",
+      "end_time": "2024-01-15T10:02:15.000Z",
+      "notes": "Augmentation untuk dataset training",
+      "error_message": null,
+      "techniques": ["rotation", "flip", "brightness"],
+      "resolution": "224x224",
+      "output_format": "JPEG",
+      "quality": "Excellent",
+      "input_folder": "/input/session_123",
+      "output_folder": "/output/session_123",
+      "file_formats": ["JPEG"],
+      "total_size": "2.5MB",
+      "initiated_by": "507f1f77bcf86cd799439013",
+      "created_at": "2024-01-15T10:00:00.000Z",
+      "updated_at": "2024-01-15T10:02:15.000Z"
     }
-  ]
+  ],
+  "pagination": {
+    "total": 100,
+    "limit": 20,
+    "offset": 0,
+    "has_more": true
+  }
 }
 ```
+
+**Catatan:**
+- Endpoint ini digunakan untuk menampilkan history augmentation pada view `augmentation_history_view.dart`
+- Response mencakup semua field yang diperlukan untuk menampilkan informasi detail session
+- Pagination digunakan untuk mendukung "load more" functionality
 
 #### 36. Get Sessions by Class
 
@@ -5468,13 +5551,15 @@ Membuat session baru untuk proses augmentation foto siswa.
 
 #### 48. Get Augmentation Summary
 
+Mendapatkan ringkasan statistik augmentation untuk ditampilkan di summary card.
+
 **Endpoint:** `GET /augmentation/summary`
 
 **Query Parameters:**
 
-- `class_id` (string, optional): Filter by class
-- `start_date` (string, ISO 8601, optional): Start date
-- `end_date` (string, ISO 8601, optional): End date
+- `class_id` (string, optional): Filter by class ID
+- `start_date` (string, ISO 8601, optional): Start date filter
+- `end_date` (string, ISO 8601, optional): End date filter
 
 **Response Success (200 OK):**
 
@@ -5490,10 +5575,22 @@ Membuat session baru untuk proses augmentation foto siswa.
     "average_processing_time": 2.5,
     "most_used_technique": "rotation",
     "success_rate": 0.85,
-    "total_users": 25
+    "total_users": 25,
+    "total_students": 1245,
+    "successful_augmentations": 1180,
+    "needs_review": 65
   }
 }
 ```
+
+**Field Mapping untuk AugmentationHistoryView:**
+- `total_students` atau `total_users`: Total siswa teraugmentasi
+- `completed_sessions` atau `successful_augmentations`: Jumlah augmentasi berhasil
+- `pending_sessions` atau `needs_review`: Jumlah yang perlu review
+
+**Catatan:**
+- Endpoint ini digunakan untuk menampilkan summary card di `augmentation_history_view.dart`
+- Response mendukung field alternatif untuk kompatibilitas dengan berbagai versi backend
 
 #### 49. Get Technique Usage Stats
 
@@ -9566,3 +9663,4 @@ Mengambil laporan performa teacher untuk periode tertentu.
 **Last Updated:** 2024-01-15  
 **API Version:** v1  
 **Contact:** <dev@smartabsence.com>
+

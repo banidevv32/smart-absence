@@ -17,6 +17,7 @@ abstract class IAuthRepository {
     required String password,
     required String name,
     required String phone,
+    String? photoPath,
   });
 
   Future<Either<Failure, UserEntity>> registerWithGoogle();
